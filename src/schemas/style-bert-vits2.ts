@@ -7,7 +7,7 @@ export type StyleBertVITS2HyperParameters = z.infer<typeof StyleBertVITS2HyperPa
 /**
  * Style-Bert-VITS2 のハイパーパラメータのスキーマ
  * 学習モデルの作成時期によって詳細なパラメータの有無が異なるため、実装上必須のパラメータ以外は optional としている
- * 以下は Style-Bert-VITS2 v2.4.1 のハイパーパラメータスキーマ定義を TypeScript 向けに改変したもの
+ * 以下は Style-Bert-VITS2 v2.4.1 のハイパーパラメータスキーマ定義を一部改変した上で、TypeScript 向けに移植したもの
  * ref: https://github.com/litagin02/Style-Bert-VITS2/blob/2.4.1/style_bert_vits2/models/hyper_parameters.py
  */
 export const StyleBertVITS2HyperParametersSchema = z.object({
@@ -38,7 +38,7 @@ export const StyleBertVITS2HyperParametersSchema = z.object({
         freeze_emo: z.boolean().optional(),
         freeze_style: z.boolean().optional(),
         freeze_decoder: z.boolean().optional(),
-    }),
+    }).passthrough(),
     data: z.object({
         use_jp_extra: z.boolean().optional(),
         training_files: z.string().optional(),
@@ -57,7 +57,7 @@ export const StyleBertVITS2HyperParametersSchema = z.object({
         spk2id: z.record(z.string(), z.number().int()),
         num_styles: z.number().int(),
         style2id: z.record(z.string(), z.number().int()),
-    }),
+    }).passthrough(),
     model: z.object({
         use_spk_conditioned_encoder: z.boolean().optional(),
         use_noise_scaled_mas: z.boolean().optional(),
@@ -80,12 +80,13 @@ export const StyleBertVITS2HyperParametersSchema = z.object({
         n_layers_q: z.number().int().optional(),
         use_spectral_norm: z.boolean().optional(),
         gin_channels: z.number().int().optional(),
+        use_cumulative_duration_rounding: z.boolean().optional(),
         slm: z.object({
             model: z.string().optional(),
             sr: z.number().int().optional(),
             hidden: z.number().int().optional(),
             nlayers: z.number().int().optional(),
             initial_channel: z.number().int().optional(),
-        }).optional(),
-    }),
-});
+        }).passthrough().optional(),
+    }).passthrough(),
+}).passthrough();
