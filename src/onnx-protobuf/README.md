@@ -1,24 +1,21 @@
-> [!NOTE]
-> このディレクトリ内のコードは、https://github.com/microsoft/onnxruntime/tree/main/js/web/lib/onnxjs/ort-schema/protobuf 内にある ONNX の ProtoBuf 定義を一部改変の上で利用しています。
-
 # ONNX protobuf
 
-This directory contains generated protobuf definition for onnx:
+このディレクトリには、ONNX 公式の `onnx.proto` から `protobufjs-cli` で生成した ProtoBuf 定義を配置しています。
 
-- onnx.js
-- onnx.d.ts
+- `onnx.js`
+- `onnx.d.ts`
 
-These files are generated from [a fork of onnx-proto](https://github.com/fs-eire/onnx-proto/tree/update-v9).
+## 生成元と手順
 
-The ONNX protobuf uses protobufjs@7.2.4, which depends on long@5.2.3, the version contains 2 bugs:
+- `onnx.proto`: ONNX `1.24.0` (IR v14 / `IR_VERSION_2025_11_06` 以降)
+- 生成ツール: `protobufjs-cli@1.1.3` (`pbjs` / `pbts`、protobufjs 7系互換)
 
-- type export does not work with commonjs. described in https://github.com/dcodeIO/long.js/pull/124. added a "postinstall" script to fix.
-- in the generated typescript declaration file 'onnx.d.ts', the following line:
-  ```ts
-  import Long = require('long');
-  ```
-  need to be replaced to fix type import error:
-  ```ts
-  import Long from 'long';
-  ```
-  this replacement is done and code format is also applied to file 'onnx.d.ts'.
+```bash
+pbjs -t static-module -w es6 --es6 -o onnx.js onnx.proto
+pbts -o onnx.d.ts onnx.js
+```
+
+生成後、ライブラリのバンドル構成と TypeScript の ESM 設定に合わせるため次の2箇所を置換しています。
+
+1. `onnx.js`: `import * as $protobuf from "protobufjs/minimal";` → `import $protobuf from 'protobufjs';`
+2. `onnx.d.ts`: `import Long = require("long");` → `import Long from 'long';`
