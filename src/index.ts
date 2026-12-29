@@ -141,7 +141,7 @@ export default class Aivmlib {
             manifest.uuid = uuid.v4();
 
             // spk2id の内容を反映
-            manifest.speakers = Object.keys(hyper_parameters.data.spk2id).map((speaker_name, speaker_id) => {
+            manifest.speakers = Object.entries(hyper_parameters.data.spk2id).map(([speaker_name, speaker_id]) => {
                 return {
                     // ハイパーパラメータに記載の話者名を使用
                     name: speaker_name,
@@ -154,7 +154,7 @@ export default class Aivmlib {
                     // ローカル ID は spk2id の ID の部分を使用
                     local_id: speaker_id,
                     // style2id の内容を反映
-                    styles: Object.keys(hyper_parameters.data.style2id).map((style_name, style_id) => {
+                    styles: Object.entries(hyper_parameters.data.style2id).map(([style_name, style_id]) => {
                         // "Neutral" はより分かりやすい "ノーマル" に変換する
                         // ただし、既にスタイル名が "ノーマル" のスタイルがある場合は "Neutral" のままにする
                         const new_style_name = (style_name === 'Neutral' && !Object.keys(hyper_parameters.data.style2id).includes('ノーマル'))
