@@ -47,12 +47,18 @@ function buildMinimalOnnxFile(name = 'minimal.aivmx', extraProps?: Record<string
         ? Object.entries(extraProps).map(([key, value]) => ({ key, value }))
         : [];
     const modelProto = onnx.ModelProto.create({
-        irVersion: 8,
+        irVersion: 14,
         opsetImport: [{ domain: '', version: 17 }],
         metadataProps,
+        configuration: [{ name: 'default_device', numDevices: 1 }],
         graph: {
             name: 'minimal_graph',
-            node: [{ opType: 'Identity', input: ['x'], output: ['y'] }],
+            node: [{
+                opType: 'Identity',
+                input: ['x'],
+                output: ['y'],
+                metadataProps: [{ key: 'node_note', value: 'keep_me' }],
+            }],
         },
     });
     const encoded = onnx.ModelProto.encode(modelProto).finish();
@@ -165,6 +171,8 @@ describe('aivmlib-web', () => {
 
         const decoded = onnx.ModelProto.decode(new Uint8Array(await writtenFile.arrayBuffer()));
         expect(decoded.graph?.node?.map((node) => node.opType)).toEqual(['Identity']);
+        expect(decoded.configuration?.[0]?.name).toBe('default_device');
+        expect(decoded.graph?.node?.[0]?.metadataProps?.[0]).toMatchObject({ key: 'node_note', value: 'keep_me' });
     });
 
     it('非 JP-Extra モデルでは 3 言語が設定され、既存「ノーマル」がある場合は Neutral を変換しない', async () => {
